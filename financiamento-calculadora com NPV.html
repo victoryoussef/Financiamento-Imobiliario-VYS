@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de Financiamento Imobiliário · SAC x PRICE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F4EFE4;
+    --paper-alt: #EBE4D3;
+    --surface: #FFFFFF;
+    --ink: #14100B;
+    --ink-soft: #3A332C;
+    --muted: #7A7065;
+    --rule: #1C1714;
+    --line: #D9CFBB;
+    --sac: #133B4C;
+    --sac-soft: #1F556B;
+    --price: #A83E1C;
+    --price-soft: #CB5A35;
+    --gold: #B0894B;
+    --moss: #4C6139;
+    --clay: #C99E6A;
+
+    --font-display: "Fraunces", "Times New Roman", serif;
+    --font-body: "Instrument Sans", -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(176,137,75,0.06), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(19,59,76,0.05), transparent 40%);
+  }
+
+  /* ========== HEADER ========== */
+  header {
+    border-bottom: 1px solid var(--rule);
+    padding: 32px 40px 24px;
+  }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before {
+    content: "◈";
+    color: var(--ink);
+  }
+  h1.title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 0.95;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin: 14px 0 0;
+    font-variation-settings: "opsz" 144;
+  }
+  h1.title em {
+    font-style: italic;
+    color: var(--price);
+    font-weight: 300;
+  }
+  .sub {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    max-width: 640px;
+    line-height: 1.4;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+  .meta .live { color: var(--price); }
+
+  /* ========== LAYOUT ========== */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(320px, 380px) 1fr;
+  }
+  @media (max-width: 900px) {
+    .grid-main { grid-template-columns: 1fr; }
+    aside { border-right: none !important; border-bottom: 1px solid var(--rule); }
+  }
+
+  aside {
+    border-right: 1px solid var(--rule);
+    padding: 32px 32px 80px;
+  }
+  main { padding: 32px 40px 80px; }
+
+  .section { margin-bottom: 32px; }
+  .section-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .bar {
+    width: 24px; height: 1px;
+    background: currentColor;
+    display: inline-block;
+  }
+  .section-title.sac { color: var(--sac); }
+  .section-title.price { color: var(--price); }
+  .section-title.moss { color: var(--moss); }
+
+  /* ========== INPUTS ========== */
+  .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .field label {
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .field-hint, .field-value {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .field-value { color: var(--ink); font-weight: 500; font-size: 13px; }
+
+  .input-wrap {
+    display: flex; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 8px 12px;
+  }
+  .input-wrap .prefix, .input-wrap .suffix {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .input-wrap .prefix { margin-right: 6px; }
+  .input-wrap .suffix { margin-left: 6px; }
+  .input-wrap input[type="number"] {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--ink);
+    font-weight: 500;
+    width: 100%;
+    min-width: 0;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--line);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px;
+    background: var(--ink);
+    cursor: pointer;
+    border: none; border-radius: 0;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    background: var(--ink);
+    cursor: pointer;
+    border: none; border-radius: 0;
+  }
+  .range-bounds {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+  .pill:hover { background: rgba(20,16,11,0.06); }
+  .pill.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .footer-box {
+    border-top: 1px dashed var(--line);
+    padding-top: 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .footer-box .big {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--ink);
+    margin-top: 4px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  /* ========== MAIN – HEADER ========== */
+  .panel-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+  }
+  .panel-head h2 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    margin: 4px 0 0;
+    font-variation-settings: "opsz" 144;
+  }
+  .panel-head h2 em {
+    font-style: italic;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .legend { display: flex; gap: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-item .swatch { width: 16px; height: 3px; display: inline-block; }
+  .legend-item span { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ========== METRIC CARDS ========== */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+  @media (max-width: 700px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric + .metric { border-left: none; }
+  @media (max-width: 700px) {
+    .metric { border-left: 1px solid var(--rule); }
+    .metric:nth-child(2n) { border-left: none; }
+    .metric:nth-child(n+3) { border-top: none; }
+  }
+  .metric .accent {
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+  }
+  .metric .label {
+    font-family: var(--font-body);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .metric .value {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-top: 8px;
+    font-weight: 400;
+    font-variation-settings: "opsz" 80;
+    letter-spacing: -0.01em;
+  }
+  .metric .value.emphasis { font-size: 34px; font-weight: 500; }
+  .metric .sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ========== HERO DESTAQUE ========== */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: var(--price);
+    opacity: 0.12;
+    filter: blur(40px);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    position: relative;
+  }
+  @media (max-width: 800px) { .hero-grid { grid-template-columns: 1fr; gap: 24px; } }
+  .hero-col + .hero-col { border-left: 1px solid var(--ink-soft); padding-left: 24px; }
+  @media (max-width: 800px) {
+    .hero-col + .hero-col { border-left: none; padding-left: 0; border-top: 1px solid var(--ink-soft); padding-top: 20px; }
+  }
+  .hero .eyebrow-dark {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--clay);
+    margin-bottom: 8px;
+  }
+  .hero .big-value {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 1;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.02em;
+  }
+  .hero .big-sub {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--paper-alt);
+    margin-top: 6px;
+  }
+  .kv-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 6px; }
+  .kv-row:first-of-type { margin-top: 0; }
+  .kv-row .k { font-family: var(--font-mono); font-size: 13px; color: var(--paper-alt); }
+  .kv-row .v { font-family: var(--font-display); font-size: 22px; font-variation-settings: "opsz" 144; }
+  .hero-note {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--clay);
+    margin-top: 10px;
+  }
+
+  /* ========== RENDA ========== */
+  .renda-box {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 24px 28px;
+    margin-top: 24px;
+  }
+  .renda-box h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variation-settings: "opsz" 144;
+    margin: 0;
+  }
+  .renda-box p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+  .renda-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 700px) { .renda-grid { grid-template-columns: 1fr; } }
+  .renda-card {
+    background: var(--paper-alt);
+    padding: 20px 22px;
+    border-left: 4px solid var(--ink);
+  }
+  .renda-card.sac { border-color: var(--sac); }
+  .renda-card.price { border-color: var(--price); }
+  .renda-card .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .renda-card.sac .tag { color: var(--sac); }
+  .renda-card.price .tag { color: var(--price); }
+  .renda-card .amount {
+    font-family: var(--font-display);
+    font-size: 32px;
+    margin-top: 6px;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.015em;
+  }
+  .renda-card .ps {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ========== IMPACT ========== */
+  .impact {
+    background: var(--moss);
+    color: var(--paper);
+    padding: 22px 28px;
+    margin-top: 24px;
+    display: none;
+  }
+  .impact.active { display: block; }
+  .impact-head {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .impact-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 800px) { .impact-grid { grid-template-columns: repeat(2, 1fr); } }
+  .impact-cell .k {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.75;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .impact-cell .v {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.01em;
+  }
+
+  /* ========== CHARTS ========== */
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 32px;
+  }
+  @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+
+  .chart {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 24px;
+  }
+  .chart + .chart { border-left: none; }
+  .chart:nth-child(n+3) { border-top: none; }
+  @media (max-width: 900px) {
+    .chart + .chart { border-left: 1px solid var(--rule); border-top: none; }
+    .chart:first-child { border-top: 1px solid var(--rule); }
+  }
+  .chart.alt { background: var(--paper-alt); }
+
+  .chart-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .chart-head .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .chart-head h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    margin: 2px 0 0;
+    font-variation-settings: "opsz" 144;
+  }
+  .chart-head .ico {
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  .chart svg { display: block; width: 100%; height: auto; }
+
+  .chart-legend { display: flex; gap: 20px; margin-top: 10px; }
+  .chart-legend .item { display: flex; align-items: center; gap: 8px; }
+  .chart-legend .sw { width: 12px; height: 12px; display: inline-block; }
+  .chart-legend span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+  .note-card h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    margin: 4px 0 0;
+    font-variation-settings: "opsz" 144;
+    line-height: 1.2;
+  }
+  .note-card .block { margin-top: 18px; }
+  .note-card .block:first-of-type { margin-top: 18px; }
+  .note-card .block-head {
+    display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px;
+  }
+  .note-card .block-head .bar { width: 20px; height: 2px; display: inline-block; }
+  .note-card .block-head span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .note-card p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .note-card p strong { font-style: normal; font-weight: 600; }
+
+  /* ========== NPV ========== */
+  .npv-box {
+    background: var(--paper-alt);
+    border: 1px solid var(--rule);
+    padding: 28px 32px;
+    margin-top: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .npv-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--sac) 0%, var(--sac) 48%, var(--gold) 48%, var(--gold) 52%, var(--price) 52%, var(--price) 100%);
+  }
+  .npv-head h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    font-variation-settings: "opsz" 144;
+    margin: 6px 0 0;
+  }
+  .npv-head h3 em {
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 300;
+  }
+  .npv-intro {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 680px;
+    margin: 10px 0 0;
+    line-height: 1.45;
+  }
+  .npv-intro strong {
+    font-style: normal;
+    color: var(--gold);
+    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .npv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 0;
+    margin-top: 24px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  @media (max-width: 800px) { .npv-grid { grid-template-columns: 1fr; } }
+
+  .npv-card {
+    padding: 20px 24px;
+    position: relative;
+  }
+  .npv-card + .npv-card { border-left: 1px solid var(--rule); }
+  @media (max-width: 800px) {
+    .npv-card + .npv-card { border-left: none; border-top: 1px solid var(--rule); }
+  }
+  .npv-card .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .npv-card.sac .tag { color: var(--sac); }
+  .npv-card.price .tag { color: var(--price); }
+  .npv-card .amount {
+    font-family: var(--font-display);
+    font-size: 30px;
+    margin-top: 6px;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .npv-card .ps {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .npv-card .ps span { color: var(--ink); font-weight: 500; }
+
+  .npv-verdict {
+    padding: 20px 24px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .npv-verdict .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--clay);
+  }
+  .npv-verdict .verdict-big {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.015em;
+    margin-top: 6px;
+    line-height: 1.15;
+  }
+  .npv-verdict .verdict-diff {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--clay);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+  .npv-verdict .verdict-note {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--paper-alt);
+    line-height: 1.45;
+    margin: 10px 0 0;
+  }
+
+  .npv-axiom {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-left: 3px solid var(--gold);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .npv-axiom .mono {
+    font-family: var(--font-mono);
+    font-style: normal;
+    color: var(--gold);
+    font-size: 16px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .npv-axiom strong { font-style: normal; font-weight: 600; color: var(--ink); }
+
+  /* ========== TABELA ========== */
+  .table-toggle {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 0;
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 40px;
+  }
+  .table-toggle .chev {
+    display: inline-block;
+    transition: transform 200ms ease;
+  }
+  .table-toggle.open .chev { transform: rotate(180deg); }
+  .table-wrap {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    overflow: auto;
+    max-height: 460px;
+    display: none;
+  }
+  .table-wrap.open { display: block; }
+  table.sched {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  table.sched thead {
+    position: sticky; top: 0;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  table.sched th {
+    padding: 10px 14px;
+    text-align: right;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+    color: var(--clay);
+  }
+  table.sched th:first-child { text-align: left; color: var(--paper); }
+  table.sched td {
+    padding: 8px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+  }
+  table.sched td:first-child { text-align: left; font-weight: 500; }
+  table.sched tbody tr:nth-child(even) { background: var(--paper-alt); }
+  table.sched .c-sac { color: var(--sac); }
+  table.sched .c-price { color: var(--price); }
+
+  footer.page {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <div class="eyebrow">Instrumento de Análise · №01</div>
+      <h1 class="title">Financiamento<em> imobiliário.</em></h1>
+      <p class="sub">Compare SAC e PRICE, simule amortizações extras e veja quanto antes você pode quitar o imóvel dos sonhos.</p>
+    </div>
+    <div class="meta">
+      <div>VERSÃO 1.0</div>
+      <div>BRL · pt-BR</div>
+      <div class="live">● tempo real</div>
+    </div>
+  </div>
+</header>
+
+<div class="grid-main">
+  <!-- ================ SIDEBAR ================ -->
+  <aside>
+    <div class="section">
+      <div class="section-title price"><span class="bar"></span>§01 · Parâmetros do imóvel</div>
+
+      <div class="field">
+        <div class="field-head"><label>Valor do imóvel</label></div>
+        <div class="input-wrap">
+          <span class="prefix">R$</span>
+          <input type="number" id="valorImovel" value="600000" min="50000" step="10000" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Entrada</label><span class="field-value" id="entradaLabel">—</span></div>
+        <input type="range" id="pctEntrada" min="0" max="80" step="1" value="20" />
+        <div class="range-bounds"><span>0%</span><span>80%</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Taxa de juros (ao ano)</label><span class="field-value" id="taxaLabel">—</span></div>
+        <input type="range" id="taxaAnual" min="1" max="20" step="0.1" value="11.5" />
+        <div class="range-bounds"><span>1%</span><span>20%</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Prazo</label><span class="field-value" id="prazoLabel">—</span></div>
+        <input type="range" id="prazoAnos" min="5" max="35" step="1" value="30" />
+        <div class="range-bounds"><span>5 anos</span><span>35 anos</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title sac"><span class="bar"></span>§02 · Amortizações extras</div>
+
+      <div class="field">
+        <div class="field-head">
+          <label>Valor da amortização</label>
+          <span class="field-hint">FGTS, 13°, bônus...</span>
+        </div>
+        <div class="input-wrap">
+          <span class="prefix">R$</span>
+          <input type="number" id="amortExtra" value="0" min="0" step="1000" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label>Frequência</label></div>
+        <div class="pill-group" id="freqGroup">
+          <button class="pill" data-freq="mensal">mensal</button>
+          <button class="pill" data-freq="trimestral">trimestral</button>
+          <button class="pill" data-freq="semestral">semestral</button>
+          <button class="pill active" data-freq="anual">anual</button>
+          <button class="pill" data-freq="nenhum">nenhum</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title moss"><span class="bar"></span>§03 · Comprometimento de renda</div>
+      <div class="field">
+        <div class="field-head"><label>% máximo da renda na parcela</label><span class="field-value" id="compLabel">30%</span></div>
+        <input type="range" id="compromisso" min="10" max="40" step="1" value="30" />
+        <div class="range-bounds"><span>10%</span><span>40%</span></div>
+      </div>
+      <p style="font-family: var(--font-display); font-style: italic; font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.5;">
+        Bancos costumam aprovar financiamentos cuja parcela não ultrapasse 30% da renda bruta familiar.
+      </p>
+    </div>
+
+    <div class="section">
+      <div class="section-title" style="color: var(--gold);"><span class="bar"></span>§04 · Custo de oportunidade</div>
+      <div class="field">
+        <div class="field-head"><label>Taxa de desconto (ao ano)</label><span class="field-value" id="descontoLabel">—</span></div>
+        <input type="range" id="descontoAnual" min="0" max="20" step="0.1" value="13" />
+        <div class="range-bounds"><span>0%</span><span>20%</span></div>
+      </div>
+      <p style="font-family: var(--font-display); font-style: italic; font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.5;">
+        Quanto seu dinheiro renderia se não fosse usado no imóvel? CDI, Selic, seu custo de capital — esta é a taxa que traz os fluxos a valor presente.
+      </p>
+    </div>
+
+    <div class="footer-box">
+      <div>Valor financiado</div>
+      <div class="big" id="finVal">—</div>
+      <div style="margin-top: 8px;">Entrada: <span id="entradaVal">—</span></div>
+      <div>Taxa mensal: <span id="taxaMensalVal">—</span></div>
+    </div>
+  </aside>
+
+  <!-- ================ MAIN ================ -->
+  <main>
+    <div class="panel-head">
+      <div>
+        <div class="tag" style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);">Panorama da operação</div>
+        <h2>SAC <em>contra</em> PRICE</h2>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="swatch" style="background: var(--sac);"></span><span>SAC</span></div>
+        <div class="legend-item"><span class="swatch" style="background: var(--price);"></span><span>PRICE</span></div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="accent" style="background: var(--sac);"></div>
+        <div class="label">Total pago · SAC</div>
+        <div class="value emphasis" id="m-sac-total">—</div>
+        <div class="sub" id="m-sac-juros">—</div>
+      </div>
+      <div class="metric">
+        <div class="accent" style="background: var(--price);"></div>
+        <div class="label">Total pago · PRICE</div>
+        <div class="value emphasis" id="m-price-total">—</div>
+        <div class="sub" id="m-price-juros">—</div>
+      </div>
+      <div class="metric">
+        <div class="accent" style="background: var(--sac);"></div>
+        <div class="label">Tempo real · SAC</div>
+        <div class="value" id="m-sac-tempo">—</div>
+        <div class="sub" id="m-sac-tempo-sub">—</div>
+      </div>
+      <div class="metric">
+        <div class="accent" style="background: var(--price);"></div>
+        <div class="label">Tempo real · PRICE</div>
+        <div class="value" id="m-price-tempo">—</div>
+        <div class="sub" id="m-price-tempo-sub">—</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-col">
+          <div class="eyebrow-dark">A diferença entre sistemas</div>
+          <div class="big-value" id="h-diff">—</div>
+          <div class="big-sub" id="h-diff-sub">—</div>
+        </div>
+        <div class="hero-col">
+          <div class="eyebrow-dark">Primeira parcela</div>
+          <div class="kv-row"><span class="k">SAC</span><span class="v" id="h-first-sac">—</span></div>
+          <div class="kv-row"><span class="k">PRICE</span><span class="v" id="h-first-price">—</span></div>
+          <div class="hero-note">PRICE começa mais leve, SAC cai com o tempo.</div>
+        </div>
+        <div class="hero-col">
+          <div class="eyebrow-dark">Última parcela</div>
+          <div class="kv-row"><span class="k">SAC</span><span class="v" id="h-last-sac">—</span></div>
+          <div class="kv-row"><span class="k">PRICE</span><span class="v" id="h-last-price">—</span></div>
+          <div class="hero-note">No PRICE a parcela é constante ao longo de todo o contrato.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="npv-box">
+      <div class="npv-head">
+        <div>
+          <div class="tag" style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 600;">
+            <span style="width: 24px; height: 1px; background: var(--gold); display: inline-block; vertical-align: middle; margin-right: 8px;"></span>Lente do valor presente
+          </div>
+          <h3>O custo do dinheiro <em>no tempo.</em></h3>
+          <p class="npv-intro">O total nominal trata um real hoje como um real daqui a 30 anos. Descontando cada fluxo à sua taxa de oportunidade <strong id="npv-rate-inline">13%</strong>, o custo real de cada sistema é outro.</p>
+        </div>
+      </div>
+
+      <div class="npv-grid">
+        <div class="npv-card sac">
+          <div class="tag">VP do custo total · SAC</div>
+          <div class="amount" id="npv-sac">—</div>
+          <div class="ps"><span id="npv-sac-prem">—</span> acima do valor do imóvel</div>
+        </div>
+        <div class="npv-card price">
+          <div class="tag">VP do custo total · PRICE</div>
+          <div class="amount" id="npv-price">—</div>
+          <div class="ps"><span id="npv-price-prem">—</span> acima do valor do imóvel</div>
+        </div>
+        <div class="npv-verdict">
+          <div class="tag">Veredito em VP</div>
+          <div class="verdict-big" id="npv-winner">—</div>
+          <div class="verdict-diff" id="npv-diff">—</div>
+          <p class="verdict-note" id="npv-note">—</p>
+        </div>
+      </div>
+
+      <div class="npv-axiom">
+        <span class="mono">⟁</span>
+        <span>Axioma: quando a taxa de desconto iguala a taxa do financiamento, <strong>ambos os sistemas têm VP idêntico ao valor do imóvel</strong>. O banco precifica SAC e PRICE para serem "justos" à sua taxa.</span>
+      </div>
+    </div>
+
+    <div class="renda-box">
+      <h3>Renda recomendada do casal</h3>
+      <p>Considerando que a parcela represente no máximo <span id="comp-val">30</span>% da renda bruta mensal.</p>
+      <div class="renda-grid">
+        <div class="renda-card sac">
+          <div class="tag">Para o sistema SAC</div>
+          <div class="amount" id="renda-sac">—</div>
+          <div class="ps">Parcela inicial: <span id="renda-sac-p">—</span></div>
+        </div>
+        <div class="renda-card price">
+          <div class="tag">Para o sistema PRICE</div>
+          <div class="amount" id="renda-price">—</div>
+          <div class="ps">Parcela fixa: <span id="renda-price-p">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="impact" id="impactBox">
+      <div class="impact-head">⚡ Impacto das amortizações extras</div>
+      <div class="impact-grid">
+        <div class="impact-cell">
+          <div class="k">Tempo poupado · SAC</div>
+          <div class="v" id="imp-t-sac">—</div>
+        </div>
+        <div class="impact-cell">
+          <div class="k">Juros economizados · SAC</div>
+          <div class="v" id="imp-j-sac">—</div>
+        </div>
+        <div class="impact-cell">
+          <div class="k">Tempo poupado · PRICE</div>
+          <div class="v" id="imp-t-price">—</div>
+        </div>
+        <div class="impact-cell">
+          <div class="k">Juros economizados · PRICE</div>
+          <div class="v" id="imp-j-price">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart">
+        <div class="chart-head">
+          <div>
+            <div class="tag">Figura 01</div>
+            <h3>Saldo devedor ao longo do tempo</h3>
+          </div>
+          <div class="ico">↘</div>
+        </div>
+        <div id="chart-saldo"></div>
+        <div class="chart-legend">
+          <div class="item"><span class="sw" style="background: var(--sac);"></span><span>SAC</span></div>
+          <div class="item"><span class="sw" style="background: var(--price);"></span><span>PRICE</span></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <div class="chart-head">
+          <div>
+            <div class="tag">Figura 02</div>
+            <h3>Evolução da parcela mensal</h3>
+          </div>
+          <div class="ico">◷</div>
+        </div>
+        <div id="chart-parcela"></div>
+        <div class="chart-legend">
+          <div class="item"><span class="sw" style="background: var(--sac);"></span><span>SAC</span></div>
+          <div class="item"><span class="sw" style="background: var(--price);"></span><span>PRICE</span></div>
+        </div>
+      </div>
+
+      <div class="chart">
+        <div class="chart-head">
+          <div>
+            <div class="tag">Figura 03</div>
+            <h3>Principal contra juros</h3>
+          </div>
+          <div class="ico">₪</div>
+        </div>
+        <div id="chart-composicao"></div>
+        <div class="chart-legend">
+          <div class="item"><span class="sw" style="background: var(--gold);"></span><span>Valor financiado</span></div>
+          <div class="item"><span class="sw" style="background: var(--ink);"></span><span>Juros pagos</span></div>
+        </div>
+      </div>
+
+      <div class="chart alt note-card">
+        <div class="tag" style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);">Nota de rodapé</div>
+        <h3>Como interpretar os sistemas.</h3>
+        <div class="block">
+          <div class="block-head"><span class="bar" style="background: var(--sac);"></span><span style="color: var(--sac);">SAC · Amortização constante</span></div>
+          <p>A parcela começa mais alta e decresce mês a mês. A amortização é constante; o juro cai junto com o saldo devedor. Na maioria dos cenários resulta em <strong>menos juros totais</strong>.</p>
+        </div>
+        <div class="block">
+          <div class="block-head"><span class="bar" style="background: var(--price);"></span><span style="color: var(--price);">PRICE · Parcela fixa</span></div>
+          <p>A parcela permanece igual do início ao fim. Nos primeiros anos <strong>a maior parte é juro</strong>, e a amortização cresce ao longo do tempo. Facilita o planejamento, mas costuma custar mais caro ao final.</p>
+        </div>
+      </div>
+    </div>
+
+    <button class="table-toggle" id="tblToggle">
+      <span class="chev">▾</span>
+      <span id="tblLabel">Ver tabela ano a ano</span>
+    </button>
+    <div class="table-wrap" id="tblWrap">
+      <table class="sched">
+        <thead>
+          <tr>
+            <th>Ano</th>
+            <th>Parcela SAC</th>
+            <th>Saldo SAC</th>
+            <th>Parcela PRICE</th>
+            <th>Saldo PRICE</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+
+    <footer class="page">
+      <span>Taxa mensal equivalente = (1 + taxa anual)^(1/12) − 1</span>
+      <span>Amortizações extras reduzem o prazo · valor simulado, não vinculante</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // ===== Estado =====
+  const state = {
+    valorImovel: 600000,
+    pctEntrada: 20,
+    taxaAnual: 11.5,
+    prazoAnos: 30,
+    amortExtra: 0,
+    freqAmort: 'anual',
+    compromisso: 30,
+    descontoAnual: 13,
+    tableOpen: false,
+  };
+
+  const FREQ_MAP = { mensal: 1, trimestral: 3, semestral: 6, anual: 12 };
+
+  // ===== Helpers =====
+  const brl = (v) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const brl2 = (v) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (v) => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  const monthlyRate = (annualPct) => Math.pow(1 + annualPct / 100, 1/12) - 1;
+  const formatYears = (m) => {
+    const a = Math.floor(m / 12);
+    const r = m % 12;
+    return r === 0 ? `${a}a` : `${a}a ${r}m`;
+  };
+
+  // ===== Cálculos =====
+  function calcSAC(principal, i, n, extra, freq) {
+    const basic = principal / n;
+    let balance = principal, month = 0, totalPaid = 0, totalInterest = 0;
+    let firstPayment = 0, lastPayment = 0;
+    const schedule = [];
+    const maxIter = n + 1;
+    while (balance > 0.01 && month < maxIter) {
+      month++;
+      const interest = balance * i;
+      const amort = Math.min(basic, balance);
+      const parcela = amort + interest;
+      let extraPay = 0;
+      if (extra > 0 && freq !== 'nenhum') {
+        const step = FREQ_MAP[freq];
+        if (step && month % step === 0) extraPay = Math.min(extra, balance - amort);
+      }
+      balance -= amort + extraPay;
+      totalPaid += parcela + extraPay;
+      totalInterest += interest;
+      if (month === 1) firstPayment = parcela;
+      lastPayment = parcela;
+      schedule.push({ mes: month, parcela, juros: interest, amortizacao: amort, extra: extraPay, saldo: Math.max(balance, 0) });
+      if (balance <= 0.01) break;
+    }
+    return { schedule, totalPaid, totalInterest, monthsToPayoff: month, firstPayment, lastPayment };
+  }
+
+  function calcPRICE(principal, i, n, extra, freq) {
+    const pmt = (principal * (i * Math.pow(1+i, n))) / (Math.pow(1+i, n) - 1);
+    let balance = principal, month = 0, totalPaid = 0, totalInterest = 0;
+    let firstPayment = pmt, lastPayment = pmt;
+    const schedule = [];
+    const maxIter = n + 1;
+    while (balance > 0.01 && month < maxIter) {
+      month++;
+      const interest = balance * i;
+      const amort = Math.min(pmt - interest, balance);
+      const parcela = amort + interest;
+      let extraPay = 0;
+      if (extra > 0 && freq !== 'nenhum') {
+        const step = FREQ_MAP[freq];
+        if (step && month % step === 0) extraPay = Math.min(extra, balance - amort);
+      }
+      balance -= amort + extraPay;
+      totalPaid += parcela + extraPay;
+      totalInterest += interest;
+      lastPayment = parcela;
+      schedule.push({ mes: month, parcela, juros: interest, amortizacao: amort, extra: extraPay, saldo: Math.max(balance, 0) });
+      if (balance <= 0.01) break;
+    }
+    return { schedule, totalPaid, totalInterest, monthsToPayoff: month, firstPayment, lastPayment };
+  }
+
+  // Valor presente do fluxo de caixa total (entrada + parcelas + amortizações extras)
+  function calcNPV(schedule, entrada, monthlyDiscount) {
+    let npv = entrada; // t = 0
+    for (const row of schedule) {
+      const outflow = row.parcela + row.extra;
+      npv += outflow / Math.pow(1 + monthlyDiscount, row.mes);
+    }
+    return npv;
+  }
+
+  // ===== Gráficos SVG =====
+  const CW = 560, CH = 240, PAD = { t: 16, r: 12, b: 28, l: 52 };
+
+  function buildAxes(svg, xMin, xMax, yMin, yMax, xTickFmt, yTickFmt) {
+    const plotW = CW - PAD.l - PAD.r;
+    const plotH = CH - PAD.t - PAD.b;
+    // Grid
+    const gridLines = 4;
+    for (let i = 0; i <= gridLines; i++) {
+      const y = PAD.t + (plotH * i) / gridLines;
+      svg.push(`<line x1="${PAD.l}" y1="${y}" x2="${CW-PAD.r}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 4" />`);
+      const val = yMax - ((yMax - yMin) * i) / gridLines;
+      svg.push(`<text x="${PAD.l - 8}" y="${y + 3}" font-family="var(--font-mono)" font-size="10" fill="var(--muted)" text-anchor="end">${yTickFmt(val)}</text>`);
+    }
+    // X axis
+    svg.push(`<line x1="${PAD.l}" y1="${CH-PAD.b}" x2="${CW-PAD.r}" y2="${CH-PAD.b}" stroke="var(--rule)" />`);
+    const xTicks = Math.min(8, Math.max(xMax - xMin, 1));
+    for (let i = 0; i <= xTicks; i++) {
+      const xVal = xMin + ((xMax - xMin) * i) / xTicks;
+      const x = PAD.l + (plotW * i) / xTicks;
+      svg.push(`<text x="${x}" y="${CH - PAD.b + 16}" font-family="var(--font-mono)" font-size="10" fill="var(--muted)" text-anchor="middle">${xTickFmt(xVal)}</text>`);
+    }
+  }
+
+  function scaleX(x, xMin, xMax) {
+    const plotW = CW - PAD.l - PAD.r;
+    return PAD.l + ((x - xMin) / (xMax - xMin || 1)) * plotW;
+  }
+  function scaleY(y, yMin, yMax) {
+    const plotH = CH - PAD.t - PAD.b;
+    return PAD.t + plotH - ((y - yMin) / (yMax - yMin || 1)) * plotH;
+  }
+
+  function renderAreaChart(targetId, data, keyA, keyB, colorA, colorB) {
+    const target = document.getElementById(targetId);
+    if (!data.length) { target.innerHTML = ''; return; }
+
+    const xs = data.map(d => d.ano);
+    const xMin = Math.min(...xs), xMax = Math.max(...xs);
+    const allY = data.flatMap(d => [d[keyA] || 0, d[keyB] || 0]);
+    const yMax = Math.max(...allY, 1);
+    const yMin = 0;
+
+    const svg = [];
+    svg.push(`<svg viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="xMidYMid meet" role="img">`);
+    svg.push(`<defs>
+      <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colorA}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${colorA}" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${colorB}" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="${colorB}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>`);
+
+    buildAxes(svg, xMin, xMax, yMin, yMax,
+      (v) => `${Math.round(v)}a`,
+      (v) => v >= 1000 ? `${(v/1000).toFixed(0)}k` : v.toFixed(0));
+
+    // Areas + lines
+    [[keyA, colorA, 'gA'], [keyB, colorB, 'gB']].forEach(([key, color, gid]) => {
+      let path = '';
+      data.forEach((d, i) => {
+        const x = scaleX(d.ano, xMin, xMax);
+        const y = scaleY(d[key] || 0, yMin, yMax);
+        path += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+      });
+      const areaPath = path + ` L${scaleX(xMax,xMin,xMax).toFixed(1)},${scaleY(0,yMin,yMax).toFixed(1)} L${scaleX(xMin,xMin,xMax).toFixed(1)},${scaleY(0,yMin,yMax).toFixed(1)} Z`;
+      svg.push(`<path d="${areaPath}" fill="url(#${gid})" />`);
+      svg.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="2" />`);
+    });
+
+    svg.push('</svg>');
+    target.innerHTML = svg.join('');
+  }
+
+  function renderLineChart(targetId, data, keyA, keyB, colorA, colorB) {
+    const target = document.getElementById(targetId);
+    const filtered = data.filter(d => d.ano > 0);
+    if (!filtered.length) { target.innerHTML = ''; return; }
+
+    const xs = filtered.map(d => d.ano);
+    const xMin = Math.min(...xs), xMax = Math.max(...xs);
+    const allY = filtered.flatMap(d => [d[keyA], d[keyB]]).filter(v => v != null && v > 0);
+    const yMax = Math.max(...allY, 1);
+    const yMin = Math.min(...allY) * 0.9;
+
+    const svg = [];
+    svg.push(`<svg viewBox="0 0 ${CW} ${CH}" preserveAspectRatio="xMidYMid meet" role="img">`);
+    buildAxes(svg, xMin, xMax, yMin, yMax,
+      (v) => `${Math.round(v)}a`,
+      (v) => v >= 1000 ? `${(v/1000).toFixed(1)}k` : v.toFixed(0));
+
+    [[keyA, colorA], [keyB, colorB]].forEach(([key, color]) => {
+      let path = '';
+      let started = false;
+      filtered.forEach((d) => {
+        if (d[key] == null) return;
+        const x = scaleX(d.ano, xMin, xMax);
+        const y = scaleY(d[key], yMin, yMax);
+        path += (!started ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+        started = true;
+      });
+      svg.push(`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" />`);
+    });
+    svg.push('</svg>');
+    target.innerHTML = svg.join('');
+  }
+
+  function renderStackedBar(targetId, rows, principalColor, jurosColor) {
+    const target = document.getElementById(targetId);
+    const CWx = 560, CHx = 240;
+    const PADx = { t: 16, r: 20, b: 40, l: 90 };
+    const plotW = CWx - PADx.l - PADx.r;
+    const plotH = CHx - PADx.t - PADx.b;
+    const maxTotal = Math.max(...rows.map(r => r.principal + r.juros), 1);
+    const barH = Math.min(48, plotH / rows.length * 0.65);
+    const gap = (plotH - barH * rows.length) / (rows.length + 1);
+
+    const svg = [];
+    svg.push(`<svg viewBox="0 0 ${CWx} ${CHx}" preserveAspectRatio="xMidYMid meet" role="img">`);
+
+    // Grid vertical
+    const xTicks = 4;
+    for (let i = 0; i <= xTicks; i++) {
+      const x = PADx.l + (plotW * i) / xTicks;
+      svg.push(`<line x1="${x}" y1="${PADx.t}" x2="${x}" y2="${CHx-PADx.b}" stroke="var(--line)" stroke-dasharray="2 4" />`);
+      const val = (maxTotal * i) / xTicks;
+      svg.push(`<text x="${x}" y="${CHx - PADx.b + 16}" font-family="var(--font-mono)" font-size="10" fill="var(--muted)" text-anchor="middle">${val >= 1000 ? `${(val/1000).toFixed(0)}k` : val.toFixed(0)}</text>`);
+    }
+
+    rows.forEach((r, i) => {
+      const y = PADx.t + gap + i * (barH + gap);
+      const pW = (r.principal / maxTotal) * plotW;
+      const jW = (r.juros / maxTotal) * plotW;
+      svg.push(`<rect x="${PADx.l}" y="${y}" width="${pW}" height="${barH}" fill="${principalColor}" />`);
+      svg.push(`<rect x="${PADx.l + pW}" y="${y}" width="${jW}" height="${barH}" fill="${jurosColor}" />`);
+      // Label
+      svg.push(`<text x="${PADx.l - 12}" y="${y + barH/2 + 5}" font-family="var(--font-display)" font-size="15" fill="var(--ink)" text-anchor="end" font-weight="500">${r.sistema}</text>`);
+      // Total
+      svg.push(`<text x="${PADx.l + pW + jW + 8}" y="${y + barH/2 + 4}" font-family="var(--font-mono)" font-size="11" fill="var(--muted)">${(r.principal + r.juros >= 1000 ? `${((r.principal+r.juros)/1000).toFixed(0)}k` : (r.principal+r.juros).toFixed(0))}</text>`);
+    });
+
+    svg.push('</svg>');
+    target.innerHTML = svg.join('');
+  }
+
+  // ===== Tabela =====
+  function renderTable(chartData) {
+    const body = document.getElementById('tblBody');
+    body.innerHTML = chartData.filter(d => d.ano > 0).map(row => `
+      <tr>
+        <td>Ano ${row.ano}</td>
+        <td>${row.parcelaSAC ? brl2(row.parcelaSAC) : '—'}</td>
+        <td class="c-sac">${brl(row.saldoSAC)}</td>
+        <td>${row.parcelaPRICE ? brl2(row.parcelaPRICE) : '—'}</td>
+        <td class="c-price">${brl(row.saldoPRICE)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ===== Render principal =====
+  function render() {
+    const entrada = (state.valorImovel * state.pctEntrada) / 100;
+    const financiado = state.valorImovel - entrada;
+    const i = monthlyRate(state.taxaAnual);
+    const n = state.prazoAnos * 12;
+
+    const sac = calcSAC(financiado, i, n, state.amortExtra, state.freqAmort);
+    const price = calcPRICE(financiado, i, n, state.amortExtra, state.freqAmort);
+    const sacBase = calcSAC(financiado, i, n, 0, 'nenhum');
+    const priceBase = calcPRICE(financiado, i, n, 0, 'nenhum');
+
+    // Labels dos sliders
+    document.getElementById('entradaLabel').textContent = `${state.pctEntrada}% · ${brl(entrada)}`;
+    document.getElementById('taxaLabel').textContent = `${state.taxaAnual.toFixed(1)}% a.a.`;
+    document.getElementById('prazoLabel').textContent = `${state.prazoAnos} anos · ${state.prazoAnos * 12} meses`;
+    document.getElementById('compLabel').textContent = `${state.compromisso}%`;
+    document.getElementById('comp-val').textContent = state.compromisso;
+    document.getElementById('descontoLabel').textContent = `${state.descontoAnual.toFixed(1)}% a.a.`;
+
+    // Sidebar footer
+    document.getElementById('finVal').textContent = brl(financiado);
+    document.getElementById('entradaVal').textContent = brl(entrada);
+    document.getElementById('taxaMensalVal').textContent = pct(i * 100);
+
+    // Metric cards
+    document.getElementById('m-sac-total').textContent = brl(sac.totalPaid);
+    document.getElementById('m-sac-juros').textContent = `Juros: ${brl(sac.totalInterest)}`;
+    document.getElementById('m-price-total').textContent = brl(price.totalPaid);
+    document.getElementById('m-price-juros').textContent = `Juros: ${brl(price.totalInterest)}`;
+
+    const mesesSalvosSAC = sacBase.monthsToPayoff - sac.monthsToPayoff;
+    const mesesSalvosPRICE = priceBase.monthsToPayoff - price.monthsToPayoff;
+
+    document.getElementById('m-sac-tempo').textContent = formatYears(sac.monthsToPayoff);
+    document.getElementById('m-sac-tempo-sub').textContent = mesesSalvosSAC > 0
+      ? `−${mesesSalvosSAC} meses vs base`
+      : `${sac.monthsToPayoff} parcelas`;
+    document.getElementById('m-price-tempo').textContent = formatYears(price.monthsToPayoff);
+    document.getElementById('m-price-tempo-sub').textContent = mesesSalvosPRICE > 0
+      ? `−${mesesSalvosPRICE} meses vs base`
+      : `${price.monthsToPayoff} parcelas`;
+
+    // Hero
+    const diff = price.totalInterest - sac.totalInterest;
+    document.getElementById('h-diff').textContent = brl(Math.abs(diff));
+    document.getElementById('h-diff-sub').textContent = (diff > 0 ? 'economizados com SAC' : 'a mais no SAC') + ' · em juros totais';
+    document.getElementById('h-first-sac').textContent = brl(sac.firstPayment);
+    document.getElementById('h-first-price').textContent = brl(price.firstPayment);
+    document.getElementById('h-last-sac').textContent = brl(sac.lastPayment);
+    document.getElementById('h-last-price').textContent = brl(price.lastPayment);
+
+    // Renda
+    const rendaSAC = sac.firstPayment / (state.compromisso / 100);
+    const rendaPRICE = price.firstPayment / (state.compromisso / 100);
+    document.getElementById('renda-sac').textContent = brl(rendaSAC);
+    document.getElementById('renda-sac-p').textContent = brl2(sac.firstPayment);
+    document.getElementById('renda-price').textContent = brl(rendaPRICE);
+    document.getElementById('renda-price-p').textContent = brl2(price.firstPayment);
+
+    // Impact box
+    const impactBox = document.getElementById('impactBox');
+    if (state.amortExtra > 0 && state.freqAmort !== 'nenhum') {
+      impactBox.classList.add('active');
+      document.getElementById('imp-t-sac').textContent = formatYears(mesesSalvosSAC);
+      document.getElementById('imp-j-sac').textContent = brl(sacBase.totalInterest - sac.totalInterest);
+      document.getElementById('imp-t-price').textContent = formatYears(mesesSalvosPRICE);
+      document.getElementById('imp-j-price').textContent = brl(priceBase.totalInterest - price.totalInterest);
+    } else {
+      impactBox.classList.remove('active');
+    }
+
+    // ===== NPV / Valor Presente =====
+    const dMonthly = monthlyRate(state.descontoAnual);
+    const npvSAC   = calcNPV(sac.schedule, entrada, dMonthly);
+    const npvPRICE = calcNPV(price.schedule, entrada, dMonthly);
+    const npvDiff  = npvPRICE - npvSAC;
+    const premSAC   = npvSAC - state.valorImovel;
+    const premPRICE = npvPRICE - state.valorImovel;
+
+    document.getElementById('npv-sac').textContent   = brl(npvSAC);
+    document.getElementById('npv-price').textContent = brl(npvPRICE);
+    document.getElementById('npv-sac-prem').textContent   = (premSAC   >= 0 ? '+' : '−') + brl(Math.abs(premSAC));
+    document.getElementById('npv-price-prem').textContent = (premPRICE >= 0 ? '+' : '−') + brl(Math.abs(premPRICE));
+    document.getElementById('npv-rate-inline').textContent = `${state.descontoAnual.toFixed(1)}% a.a.`;
+
+    // Veredito
+    const winnerEl = document.getElementById('npv-winner');
+    const diffEl   = document.getElementById('npv-diff');
+    const noteEl   = document.getElementById('npv-note');
+    const gap = Math.abs(npvDiff);
+    const threshold = Math.max(state.valorImovel * 0.001, 100); // 0,1% do imóvel
+
+    if (gap < threshold) {
+      winnerEl.textContent = 'Praticamente equivalentes';
+      diffEl.textContent   = `Diferença · ${brl(gap)}`;
+      noteEl.innerHTML     = `Sua taxa de desconto está muito próxima da taxa do financiamento. Em VP, <strong>tanto faz</strong>.`;
+    } else if (npvDiff > 0) {
+      // SAC tem VP menor → SAC é melhor
+      winnerEl.innerHTML = 'SAC vence em VP';
+      diffEl.textContent = `Vantagem · ${brl(gap)} em valor presente`;
+      if (state.descontoAnual < state.taxaAnual) {
+        noteEl.innerHTML = `Sua taxa de desconto (${state.descontoAnual.toFixed(1)}%) é <strong>menor</strong> que a do financiamento (${state.taxaAnual.toFixed(1)}%). Como seu dinheiro rende menos do que o banco cobra, <strong>pagar cedo compensa</strong> — e é exatamente o que o SAC faz.`;
+      } else {
+        noteEl.innerHTML = `O SAC tem VP menor nesta configuração: a antecipação da amortização reduz o custo descontado do fluxo.`;
+      }
+    } else {
+      // PRICE tem VP menor → PRICE é melhor
+      winnerEl.innerHTML = 'PRICE vence em VP';
+      diffEl.textContent = `Vantagem · ${brl(gap)} em valor presente`;
+      if (state.descontoAnual > state.taxaAnual) {
+        noteEl.innerHTML = `Sua taxa de desconto (${state.descontoAnual.toFixed(1)}%) é <strong>maior</strong> que a do financiamento (${state.taxaAnual.toFixed(1)}%). Como seu dinheiro rende mais do que o banco cobra, <strong>deferir pagamentos vale ouro</strong> — e é o que o PRICE faz.`;
+      } else {
+        noteEl.innerHTML = `O PRICE tem VP menor nesta configuração: deferir pagamentos reduz o custo descontado do fluxo.`;
+      }
+    }
+
+    // Charts data — sample yearly
+    const sacMap = new Map(sac.schedule.map(r => [r.mes, r]));
+    const priceMap = new Map(price.schedule.map(r => [r.mes, r]));
+    const maxMonth = Math.max(sac.monthsToPayoff, price.monthsToPayoff);
+    const chartData = [];
+    for (let m = 0; m <= maxMonth; m += 12) {
+      const sRow = sacMap.get(m) || (m === 0 ? { saldo: financiado, parcela: 0 } : null);
+      const pRow = priceMap.get(m) || (m === 0 ? { saldo: financiado, parcela: 0 } : null);
+      if (!sRow && !pRow) continue;
+      chartData.push({
+        ano: m / 12,
+        saldoSAC: sRow ? sRow.saldo : 0,
+        saldoPRICE: pRow ? pRow.saldo : 0,
+        parcelaSAC: sRow ? sRow.parcela : null,
+        parcelaPRICE: pRow ? pRow.parcela : null,
+      });
+    }
+
+    renderAreaChart('chart-saldo', chartData, 'saldoSAC', 'saldoPRICE', '#133B4C', '#A83E1C');
+    renderLineChart('chart-parcela', chartData, 'parcelaSAC', 'parcelaPRICE', '#133B4C', '#A83E1C');
+    renderStackedBar('chart-composicao', [
+      { sistema: 'SAC', principal: financiado, juros: sac.totalInterest },
+      { sistema: 'PRICE', principal: financiado, juros: price.totalInterest },
+    ], '#B0894B', '#14100B');
+
+    renderTable(chartData);
+  }
+
+  // ===== Event wiring =====
+  function bindInput(id, key, parse = parseFloat) {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => { state[key] = parse(el.value) || 0; render(); });
+  }
+  bindInput('valorImovel', 'valorImovel');
+  bindInput('pctEntrada', 'pctEntrada');
+  bindInput('taxaAnual', 'taxaAnual');
+  bindInput('prazoAnos', 'prazoAnos', parseInt);
+  bindInput('amortExtra', 'amortExtra');
+  bindInput('compromisso', 'compromisso', parseInt);
+  bindInput('descontoAnual', 'descontoAnual');
+
+  document.querySelectorAll('#freqGroup .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#freqGroup .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.freqAmort = btn.dataset.freq;
+      render();
+    });
+  });
+
+  const tblToggle = document.getElementById('tblToggle');
+  const tblWrap = document.getElementById('tblWrap');
+  const tblLabel = document.getElementById('tblLabel');
+  tblToggle.addEventListener('click', () => {
+    state.tableOpen = !state.tableOpen;
+    tblWrap.classList.toggle('open', state.tableOpen);
+    tblToggle.classList.toggle('open', state.tableOpen);
+    tblLabel.textContent = state.tableOpen ? 'Ocultar tabela ano a ano' : 'Ver tabela ano a ano';
+  });
+
+  render();
+  window.addEventListener('resize', render);
+</script>
+
+</body>
+</html>
